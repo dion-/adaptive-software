@@ -1,0 +1,17 @@
+{
+  "name": "adaptive-software",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An autonomous loop that ships product and marketing every day, and shows every decision it makes.",
+  "license": "MIT",
+  "scripts": {
+    "test": "bun test decisions/test",
+    "typecheck": "tsc --noEmit",
+    "demo": "ADAPTIVE_DIR=.demo/data bun decisions/demo.ts && ADAPTIVE_DIR=.demo/data ADAPTIVE_NAME='Demo decisions' bun decisions/src/server.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.2.17",
+    "typescript": "5.8.3"
+  }
+}

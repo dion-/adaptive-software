@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisions</title>
+<style>
+:root{color-scheme:light;--bg:#faf9f5;--card:#fff;--line:#e8e6dc;--text:#141413;--soft:#73726c;--series:#257de0;--muted-series:#b9b7ae;
+  --good:#1f7a33;--good-bg:#e6f2e7;--warn:#a85a00;--warn-bg:#fbedd9;--bad:#b3261e;--bad-bg:#fbe6e4;--info:#1f5fae;--info-bg:#e3eefb;--plain-bg:#efede4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141413;--card:#1f1e1d;--line:#3a3936;--text:#efefef;--soft:#9c9c9c;--series:#338ced;--muted-series:#5c5b57;
+  --good:#6fcf83;--good-bg:#1d3323;--warn:#f0b35c;--warn-bg:#3b2c14;--bad:#f28b82;--bad-bg:#3d1f1c;--info:#8ab8f0;--info-bg:#1b2c42;--plain-bg:#2b2a28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 14px}
+h1{font:500 26px Georgia,serif;margin:0}
+h2{font:600 13px system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:26px 0 10px}
+.soft{color:var(--soft);font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;min-width:0}
+.tile:first-child{grid-column:1/-1}
+.tile .label{font-size:13px;color:var(--soft)}
+.tile .value{font:600 24px system-ui;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .delta{font-size:12px;color:var(--soft)}
+.tile .goal{font:400 13px system-ui;color:var(--soft);margin-left:6px}
+.chip.marketing{background:var(--plain-bg);color:var(--text);border:1px solid var(--line)}
+.today{font-size:14px;margin:0 0 12px}.today b{font-variant-numeric:tabular-nums}
+details.runs .failed{color:var(--bad)}
+.tile{display:flex;flex-direction:column}.tile .chart{margin:auto 0 0}.tile .chart .head{min-height:16px;font-size:11px;justify-content:flex-end}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;scroll-margin-top:12px}
+.card.needs{border-color:var(--warn)}
+.card:target{outline:2px solid var(--series)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.chip{font:600 12px system-ui;padding:2px 8px;border-radius:999px;background:var(--plain-bg);color:var(--text)}
+.chip.shipped,.chip.kept{background:var(--good-bg);color:var(--good)}
+.chip.testing,.chip.watching{background:var(--info-bg);color:var(--info)}
+.chip.reverted{background:var(--bad-bg);color:var(--bad)}
+.chip.asks,.chip.needs-you{background:var(--warn-bg);color:var(--warn)}
+.time{margin-left:auto}
+h3{font:600 17px/1.3 system-ui;margin:0 0 8px}
+.shots{display:flex;gap:10px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px 4px;scroll-snap-type:x proximity}
+.shots figure{margin:0;flex:0 0 auto;scroll-snap-align:start}
+.shots img{display:block;height:300px;max-width:78vw;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--plain-bg);cursor:zoom-in}
+.shots figcaption{font-size:12px;color:var(--soft);margin-top:4px;text-align:center}
+.why{margin:0 0 8px}
+blockquote{margin:0 0 8px;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--soft);font-style:italic}
+.numbers{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.number{background:var(--plain-bg);border-radius:8px;padding:6px 10px}
+.number b{font:600 17px system-ui;font-variant-numeric:tabular-nums}
+.chart{margin:4px 0 10px}
+.chart .head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft);min-height:19px}
+.chart svg{display:block;width:100%;touch-action:pan-y}
+.meta{font-size:12px;color:var(--soft);margin:0 0 6px;overflow-wrap:anywhere}
+.log{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
+.log div{margin-bottom:4px}
+.log .you{font-weight:600}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{font:500 14px system-ui;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+button.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+button:disabled{opacity:.5}
+button{min-height:44px}
+button.recording{background:var(--bad);border-color:var(--bad);color:#fff;font-variant-numeric:tabular-nums}
+button.recording::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:8px;vertical-align:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){button.recording::before{animation:none}}
+.log audio{display:block;width:100%;max-width:360px;height:36px;margin:4px 0 2px}
+.status{font-size:13px;color:var(--bad);width:100%}
+textarea{width:100%;font:15px/1.4 system-ui;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;min-height:64px}
+details.runs{margin:0 0 12px;font-size:13px;color:var(--soft)}
+details.runs summary{cursor:pointer;padding:4px 0}
+details.runs div{padding:2px 0 2px 14px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:5;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:100%}
+.empty{padding:28px 0;text-align:center;color:var(--soft)}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}.tile:first-child{grid-column:1/-1}.shots img{height:360px;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Decisions</h1><span class="soft" id="updated"></span></header>
+  <section class="tiles" id="tiles"></section>
+  <div id="needs"></div>
+  <div id="timeline"></div>
+</main>
+<div id="zoom"><img alt=""></div>
+<script>
+const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const day = iso => new Date(iso).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'});
+const clock = iso => new Date(iso).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+const short = iso => new Date(iso).toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+const round = n => (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString();
+const KIND = {shipped: 'Shipped', testing: 'Testing', found: 'Found', reverted: 'Reverted', asks: 'Asks'};
+const VERDICT = {watching: 'Watching', kept: 'Kept', reverted: 'Reverted'};
+
+// One line, one axis. `accent` colours the last N points; `shippedAt` draws a rule at that label.
+function lineChart(host, points, {height = 120, unit = '', title = '', shippedAt, accent = 0, axis = true} = {}) {
+  const width = Math.max(host.clientWidth, 120);
+  const pad = {l: 2, r: axis ? 34 : 6, t: 8, b: axis ? 18 : 6};
+  const values = points.map(p => p[1]);
+  const max = Math.max(...values, 1), min = Math.min(...values, 0);
+  const x = i => pad.l + (i * (width - pad.l - pad.r)) / Math.max(points.length - 1, 1);
+  const y = v => pad.t + (1 - (v - min) / (max - min || 1)) * (height - pad.t - pad.b);
+  const path = (from, to) => points.slice(from, to).map((p, i) => `${i ? 'L' : 'M'}${x(from + i).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  const split = accent ? Math.max(points.length - accent, 0) : 0;
+  const ship = shippedAt ? points.findIndex(p => p[0] === shippedAt) : -1;
+  const last = points.length - 1;
+  host.innerHTML = `<div class="head"><span>${esc(title)}</span><span class="tip"></span></div>
+<svg width="${width}" height="${height}" role="img" aria-label="${esc(title)}">
+  ${axis ? `<line x1="${pad.l}" x2="${width - pad.r}" y1="${y(min)}" y2="${y(min)}" stroke="var(--line)"/>` : ''}
+  ${ship >= 0 ? `<line x1="${x(ship)}" x2="${x(ship)}" y1="${pad.t - 4}" y2="${height - pad.b}" stroke="var(--soft)" stroke-dasharray="3 3"/>
+  <text x="${x(ship) + (ship > points.length / 2 ? -5 : 5)}" y="${pad.t + 6}" font-size="11" fill="var(--soft)" text-anchor="${ship > points.length / 2 ? 'end' : 'start'}">shipped</text>` : ''}
+  ${split > 0 ? `<path d="${path(0, split + 1)}" fill="none" stroke="var(--muted-series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+  <path d="${path(split, points.length)}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="${x(last)}" cy="${y(values[last])}" r="4" fill="var(--series)" stroke="var(--card)" stroke-width="2"/>
+  ${axis ? `<text x="${width - pad.r + 8}" y="${y(values[last]) + 4}" font-size="12" fill="var(--text)">${round(values[last])}</text>
+  <text x="${pad.l}" y="${height - 4}" font-size="11" fill="var(--soft)">${esc(points[0][0])}</text>
+  <text x="${width - pad.r}" y="${height - 4}" font-size="11" fill="var(--soft)" text-anchor="end">${esc(points[last][0])}</text>` : ''}
+  <g class="hover" visibility="hidden"><line y1="${pad.t}" y2="${height - pad.b}" stroke="var(--soft)"/><circle r="4" fill="var(--series)" stroke="var(--card)" stroke-width="2"/></g>
+</svg>`;
+  const svg = host.querySelector('svg'), hover = svg.querySelector('.hover'), tip = host.querySelector('.tip');
+  const move = event => {
+    const box = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(last, Math.round(((event.clientX - box.left - pad.l) / (width - pad.l - pad.r)) * last)));
+    hover.setAttribute('visibility', 'visible');
+    hover.querySelector('line').setAttribute('x1', x(i));
+    hover.querySelector('line').setAttribute('x2', x(i));
+    hover.querySelector('circle').setAttribute('cx', x(i));
+    hover.querySelector('circle').setAttribute('cy', y(values[i]));
+    tip.textContent = `${points[i][0]} · ${round(values[i])} ${unit}`;
+  };
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerdown', move);
+  svg.addEventListener('pointerleave', () => { hover.setAttribute('visibility', 'hidden'); tip.textContent = ''; });
+}
+
+function tiles(pulse) {
+  const host = document.getElementById('tiles');
+  if (!pulse) { host.innerHTML = ''; return; }
+  host.innerHTML = pulse.tiles.map((tile, i) => `<div class="tile"><div class="label">${esc(tile.label)}</div><div class="value" id="tv${i}"></div><div class="delta" id="td${i}"></div><div class="chart" id="tc${i}"></div></div>`).join('');
+  pulse.tiles.forEach((tile, i) => {
+    const mean = list => list.reduce((sum, p) => sum + p[1], 0) / (list.length || 1);
+    const now = mean(tile.points.slice(-7)), before = mean(tile.points.slice(-14, -7));
+    const change = before ? ((now - before) / before) * 100 : 0;
+    document.getElementById(`tv${i}`).innerHTML = round(now) + (tile.unit === '%' ? '%' : '') + (tile.target ? `<span class="goal">goal ${tile.target}${tile.unit === '%' ? '%' : ''}</span>` : '');
+    document.getElementById(`td${i}`).textContent = tile.unit === '%' ? `7-day average · ${round(before)}% the week before` : Math.abs(change) < 1 ? 'Level with the week before' : `${change > 0 ? '↑' : '↓'} ${Math.abs(Math.round(change))}% on the week before`;
+    lineChart(document.getElementById(`tc${i}`), tile.points, {height: 44, unit: tile.unit, accent: 7, axis: false});
+  });
+  document.getElementById('updated').textContent = `Numbers from ${short(pulse.updatedAt)}, ${clock(pulse.updatedAt)}`;
+}
+
+function card(d) {
+  const needs = d.kind === 'asks' && d.verdict === 'watching';
+  const verdict = needs ? '<span class="chip needs-you">Needs you</span>' : d.kind !== 'asks' && VERDICT[d.verdict] && !(d.kind === 'reverted') ? `<span class="chip ${d.verdict}">${VERDICT[d.verdict]}</span>` : '';
+  const meta = [d.kind !== 'found' && `${d.risk} risk`, d.surface && esc(d.surface), d.commit && `commit ${esc(d.commit)}`, d.release && esc(d.release), d.watch && d.verdict === 'watching' && `reads “${esc(d.watch.metric)}” on ${esc(d.watch.on)}`].filter(Boolean).join(' · ');
+  const log = [
+    ...d.updates.map(u => ({at: u.at, html: `<div><span class="soft">${short(u.at)}</span> ${esc(u.text)}</div>`})),
+    ...d.replies.flatMap(r => [{at: r.at, html: `<div><span class="soft">${short(r.at)}</span> <span class="you">You${r.action === 'undo' ? ' asked to undo' : r.action === 'ok' ? ' said yes' : ''}${r.text || r.audio ? ':' : ''}</span> ${esc(r.text)}${r.audio && r.transcript === 'pending' ? '<span class="soft">Writing out your voice note…</span>' : ''}${r.audio && r.transcript === 'failed' ? '<span class="soft">Voice note</span>' : ''}${r.handled ? '' : ' <span class="soft">(waiting for the next run)</span>'}${r.audio ? `<audio controls preload="none" src="/api/decisions/media/${esc(d.id)}/${esc(r.audio)}"></audio>` : ''}</div>`},
+      ...(r.handled ? [{at: r.at + 'z', html: `<div><span class="soft">Agent:</span> ${esc(r.handled)}</div>`}] : [])]),
+  ].sort((a, b) => a.at.localeCompare(b.at)).map(item => item.html).join('');
+  return `<article class="card${needs ? ' needs' : ''}" id="${esc(d.id)}">
+<div class="top"><span class="chip ${d.kind}">${KIND[d.kind]}</span>${d.track === 'marketing' ? '<span class="chip marketing">Marketing</span>' : ''}${verdict}<span class="soft time">${clock(d.at)}</span></div>
+<h3>${esc(d.title)}</h3>
+${d.images.length ? `<div class="shots">${d.images.map(i => `<figure><img loading="lazy" src="/api/decisions/media/${esc(d.id)}/${esc(i.file)}" alt="${esc(i.caption)}">${i.caption ? `<figcaption>${esc(i.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
+${d.chart ? `<div class="chart" data-chart="${esc(d.id)}"></div>` : ''}
+<p class="why">${esc(d.why)}</p>
+${d.quotes.map(q => `<blockquote>“${esc(q)}”</blockquote>`).join('')}
+${d.numbers.length ? `<div class="numbers">${d.numbers.map(n => `<div class="number"><div class="soft">${esc(n.label)}</div><b>${esc(n.value)}</b>${n.was ? ` <span class="soft">was ${esc(n.was)}</span>` : ''}</div>`).join('')}</div>` : ''}
+${meta ? `<p class="meta">${meta}</p>` : ''}
+${log ? `<div class="log">${log}</div>` : ''}
+<div class="actions" data-id="${esc(d.id)}">${actionButtons(d)}</div>
+</article>`;
+}
+
+// A card's buttons. The card that holds the voice note draws its recording buttons from `voice`, so a note
+// survives every redraw of the page (new data, a resize, the refresh while an earlier note is written out).
+function actionButtons(d) {
+  if (voice?.id === d.id) {
+    return voice.phase === 'recording'
+      ? `<button class="recording" data-action="stop">${stopLabel()}</button><button data-action="cancel">Cancel</button>`
+      : `<button class="primary" disabled>${voice.phase === 'sending' ? 'Sending…' : 'Starting…'}</button>`;
+  }
+  const needs = d.kind === 'asks' && d.verdict === 'watching';
+  const failed = voiceError?.id === d.id ? voiceError : null;
+  return `${needs ? '<button class="primary" data-action="ok">Yes</button><button data-action="undo">No</button>' : d.kind === 'shipped' || d.kind === 'testing' ? '<button data-action="undo">Undo this</button>' : ''}${failed?.blob ? '<button class="primary" data-action="resend">Send again</button>' : ''}<button class="${needs || failed?.blob ? '' : 'primary'}" data-action="voice">Voice note</button><button data-action="note">Type</button>${failed ? `<div class="status">${esc(failed.text)}</div>` : ''}`;
+}
+function drawActions(id) {
+  const host = [...document.querySelectorAll('.actions')].find(node => node.dataset.id === id);
+  const d = state?.decisions.find(item => item.id === id);
+  if (host && d) host.innerHTML = actionButtons(d);
+}
+
+let state = null, busy = false, lastData = '';
+function render(data) {
+  state = data;
+  tiles(data.pulse);
+  const needs = data.decisions.filter(d => d.kind === 'asks' && d.verdict === 'watching');
+  document.getElementById('needs').innerHTML = needs.length ? `<h2>Needs you</h2>${needs.map(card).join('')}` : '';
+  const rest = data.decisions.filter(d => !needs.includes(d));
+  const days = new Map();
+  for (const d of rest) { const key = day(d.at); if (!days.has(key)) days.set(key, {at: d.at, decisions: [], runs: []}); days.get(key).decisions.push(d); }
+  for (const r of data.runs) { const key = day(r.at); if (!days.has(key)) days.set(key, {at: r.at, decisions: [], runs: []}); days.get(key).runs.push(r); }
+  const groups = [...days.entries()].sort((a, b) => b[1].at.localeCompare(a[1].at));
+  const live = d => d.kind === 'shipped' || d.kind === 'testing';
+  document.getElementById('timeline').innerHTML = groups.length ? groups.map(([name, group]) => `<h2>${name}</h2>
+<p class="today"><b>${group.decisions.filter(d => live(d) && d.track !== 'marketing').length}</b> shipped in the product · <b>${group.decisions.filter(d => live(d) && d.track === 'marketing').length}</b> shipped in marketing</p>
+${group.runs.length ? `<details class="runs"><summary>${group.runs.length} ${group.runs.length === 1 ? 'run' : 'runs'} · last at ${clock(group.runs[0].at)}: ${esc(group.runs[0].text)}</summary>${group.runs.map(r => `<div${r.blocked ? ' class="failed"' : ''}>${clock(r.at)} · ${r.blocked ? `Shipped nothing: ${esc(r.blocked)} · ` : ''}${esc(r.text)}</div>`).join('')}</details>` : ''}
+${group.decisions.map(card).join('')}`).join('') : '<p class="empty">No decisions yet.</p>';
+  for (const host of document.querySelectorAll('[data-chart]')) {
+    const d = data.decisions.find(item => item.id === host.dataset.chart);
+    lineChart(host, d.chart.points, {unit: d.chart.unit || '', title: d.chart.title, shippedAt: d.chart.shippedAt});
+  }
+}
+
+// Fetches the decisions and redraws only when they changed, so the page holds still while a voice note is written out.
+async function load() {
+  const waits = () => busy || voice || document.querySelector('textarea');
+  if (waits()) return;
+  const response = await fetch('/api/decisions');
+  if (!response.ok) return;
+  const text = await response.text();
+  if (waits() || text === lastData) return;
+  lastData = text;
+  const data = JSON.parse(text);
+  document.title = data.name;
+  document.querySelector('h1').textContent = data.name;
+  render(data);
+}
+
+document.addEventListener('click', async event => {
+  const image = event.target.closest('.shots img');
+  const zoom = document.getElementById('zoom');
+  if (image) { zoom.querySelector('img').src = image.src; zoom.style.display = 'flex'; return; }
+  if (event.target.closest('#zoom')) { zoom.style.display = 'none'; return; }
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const actions = button.closest('.actions'), id = actions.dataset.id, action = button.dataset.action;
+  if (action === 'voice') return startVoice(id);
+  if (action === 'stop' || action === 'cancel') {
+    if (voice?.recorder && voice.recorder.state !== 'inactive') { voice.cancelled = action === 'cancel'; voice.recorder.stop(); }
+    return;
+  }
+  if (action === 'resend') return voiceError?.blob && sendVoice(id, voiceError.blob, voiceError.mime);
+  let text = '';
+  if (action === 'note' || action === 'send') {
+    const area = actions.parentElement.querySelector('textarea');
+    if (!area) {
+      actions.insertAdjacentHTML('beforebegin', '<textarea placeholder="Tell the agent what to change"></textarea>');
+      button.dataset.action = 'send'; button.textContent = 'Send note'; button.classList.add('primary');
+      actions.parentElement.querySelector('textarea').focus();
+      return;
+    }
+    text = area.value.trim();
+    if (!text) return;
+  }
+  busy = true; button.disabled = true;
+  const response = await fetch(`/api/decisions/${id}/reply`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({text, action: action === 'send' ? 'note' : action})});
+  busy = false;
+  actions.parentElement.querySelector('textarea')?.remove();
+  if (response.ok) load(); else button.disabled = false;
+});
+
+// Voice notes: record in the browser, upload the recording, and the server writes it out as text.
+// `voice` is the one note in progress: {id, phase: 'asking' | 'recording' | 'sending', started, recorder, cancelled}.
+// `voiceError` is the last note that failed: {id, text, blob, mime}; `blob` is there when the recording can go again.
+let voice = null, voiceError = null;
+const stopLabel = () => { const s = Math.floor((Date.now() - voice.started) / 1000); return `Stop and send ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function pickType() {
+  for (const type of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']) {
+    if (window.MediaRecorder?.isTypeSupported?.(type)) return type;
+  }
+  return '';
+}
+function logVoice(stage, detail = '') {
+  console.warn('[voice]', stage, detail);
+}
+function endVoice(id, error = null) {
+  voice = null;
+  voiceError = error ? {id, ...error} : null;
+  drawActions(id);
+}
+async function sendVoice(id, blob, mime) {
+  if (voice) return;
+  voice = {id, phase: 'sending'};
+  voiceError = null;
+  drawActions(id);
+  try {
+    const response = await fetch(`/api/decisions/${id}/voice`, {method: 'POST', headers: {'content-type': mime}, body: blob});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `the server answered ${response.status}`);
+    endVoice(id);
+    load();
+  } catch (error) {
+    logVoice('send failed', `${blob.size} bytes ${mime}: ${error.message}`);
+    endVoice(id, {text: `The voice note did not send: ${error.message}. The recording is still here.`, blob, mime});
+  }
+}
+async function startVoice(id) {
+  if (voice) return;
+  const cleared = voiceError?.id;
+  voiceError = null;
+  if (cleared && cleared !== id) drawActions(cleared);
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { logVoice('no recorder'); return endVoice(id, {text: 'This browser cannot record. Open the page in Safari or Chrome.'}); }
+  const note = voice = {id, phase: 'asking', started: Date.now(), cancelled: false};
+  drawActions(id);
+  let stream, recorder;
+  const type = pickType();
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (error) { logVoice('microphone refused', error.name); return endVoice(id, {text: 'The page needs the microphone. Allow it in the browser settings, then tap Voice note again.'}); }
+  try { recorder = new MediaRecorder(stream, type ? {mimeType: type} : undefined); }
+  catch (error) { stream.getTracks().forEach(track => track.stop()); logVoice('recorder refused', error.message); return endVoice(id, {text: 'This browser cannot record. Open the page in Safari or Chrome.'}); }
+  const chunks = [];
+  note.recorder = recorder; note.phase = 'recording'; note.started = Date.now();
+  drawActions(id);
+  const timer = setInterval(() => {
+    const button = [...document.querySelectorAll('.actions')].find(node => node.dataset.id === id)?.querySelector('[data-action="stop"]');
+    if (button) button.textContent = stopLabel();
+  }, 500);
+  // Keep the screen on: a phone that locks stops the recording.
+  let lock = null;
+  navigator.wakeLock?.request('screen').then(held => { lock = held; if (recorder.state === 'inactive') held.release(); }).catch(() => {});
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onerror = e => logVoice('recorder error', e.error?.name || '');
+  // The phone can take the microphone away (a call, another app). Send what the note holds.
+  stream.getAudioTracks().forEach(track => track.addEventListener('ended', () => { if (recorder.state !== 'inactive') { logVoice('microphone ended'); recorder.stop(); } }));
+  recorder.onstop = () => {
+    clearInterval(timer);
+    lock?.release().catch(() => {});
+    stream.getTracks().forEach(track => track.stop());
+    const mime = recorder.mimeType || type || 'audio/webm';
+    const blob = new Blob(chunks, {type: mime});
+    voice = null;
+    if (note.cancelled) return endVoice(id);
+    if (!blob.size) { logVoice('empty recording', mime); return endVoice(id, {text: 'The voice note recorded nothing. Tap Voice note to try again.'}); }
+    sendVoice(id, blob, mime);
+  };
+  recorder.start(1000);
+  logVoice('recording', recorder.mimeType || type);
+}
+// Check back while a voice note is being written out.
+setInterval(() => state?.decisions.some(d => d.replies.some(r => r.transcript === 'pending')) && load(), 5000);
+
+// The charts follow the width. Safari on iPhone also fires resize when its toolbar hides on a scroll; that needs no
+// redraw, and a redraw would wipe a note the owner is typing.
+let resize, width = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === width) return;
+  width = window.innerWidth;
+  clearTimeout(resize);
+  resize = setTimeout(() => state && !document.querySelector('textarea') && render(state), 150);
+});
+load().then(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); });
+setInterval(() => document.visibilityState === 'visible' && load(), 60000);
+</script>
+</body>
+</html>

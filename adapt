@@ -1,0 +1,4 @@
+#!/bin/sh
+# The loop's command. Installed into a project as .adaptive/adapt. Run from the project root.
+here=$(cd "$(dirname "$0")" && pwd)
+exec bun "$here/decisions/src/cli.ts" "$@"
